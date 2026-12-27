@@ -156,4 +156,4 @@ jobs:
           fi
           labels=(macos-26 macos-15-intel macos-15 macos-26-intel)
           gh api --method POST "repos/$GH_REPO/actions/workflows/desktop.yml/dispatches" \
-            -f ref="$GITHUB_REF_NAME" -f "inputs[runner]=${labels[$ATTEMPT]}" -F "inputs[attempt]=$((ATTEMPT+1))"
+            -f ref="$GITHUB_REF_NAME" -f "inputs[runner]=${labels[$ATTEMPT]}" -f "inputs[attempt]=$((ATTEMPT+1))"
