@@ -3,6 +3,10 @@ run-name: Build v4.1.0 for macOS on ${{ inputs.runner }}
 on:
   workflow_dispatch:
     inputs:
+      attempt:
+        type: number
+        description: Attempt number (1 to 4)
+        default: 1
       runner:
         type: choice
         description: macOS image
@@ -20,12 +24,15 @@ jobs:
     if: contains(fromJSON('["macos-26-intel","macos-15","xcode-27","macos-26","macos-15-intel"]'), inputs.runner)
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 35
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: b6364bc2907ba66b7318a1dc389086104bb2a86d
           persist-credentials: false
-      - name: Build, test and verify the v4.1.0 Universal 2 app
+      - id: build
+        name: Build, test and verify the v4.1.0 Universal 2 app
         env:
           NAIWAPOINTER_AUDIO_DIR: ''
         run: |
@@ -35,10 +42,111 @@ jobs:
           bash platforms/macos/test.sh
           bash platforms/macos/package.sh
           codesign -dvv platforms/macos/build/NaiWaPointer.app
-          shasum -a 256 platforms/macos/build/NaiWaPointer-macOS-universal.zip
+          digest=$(shasum -a 256 platforms/macos/build/NaiWaPointer-macOS-universal.zip | cut -d' ' -f1)
+          echo "digest=$digest" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: macos
           path: platforms/macos/build/NaiWaPointer-macOS-universal.zip
           if-no-files-found: error
           compression-level: 0
+  supplement:
+    needs: macos
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: release-stable-4.1.0
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: macos
+      - name: Verify v4.1.0 and add the tested Mac download
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DIGEST: ${{ needs.macos.outputs.digest }}
+        run: |
+          set -euo pipefail
+          tag=v4.1.0
+          src=b6364bc2907ba66b7318a1dc389086104bb2a86d
+          win=NaiWaPointer-Windows.exe
+          mac=NaiWaPointer-macOS-universal.zip
+          exe_hash=4825227ffcf68ba13bce47fa4ab3ab5fe4d55b13fbd9e245265dc6bafc5f4c13
+          [[ "$DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          echo "$DIGEST  $mac" | sha256sum -c -
+          [[ $(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha) == "$src" ]]
+          api="repos/$GH_REPO/releases/499774733"
+          gh api "$api" > original.json
+          jq -e --arg src "$src" --arg win "$win" --arg wh "sha256:$exe_hash" '
+            .tag_name == "v4.1.0" and .target_commitish == $src and
+            (.immutable or .draft or .prerelease | not) and
+            any(.assets[]; .name == $win and .id == 953313552 and .digest == $wh)
+          ' original.json >/dev/null
+          if jq -e --arg mac "$mac" 'any(.assets[]; .name == $mac)' original.json >/dev/null; then
+            echo 'Mac package already uploaded. Leaving all assets unchanged.'
+            exit 0
+          fi
+          jq -e 'any(.assets[]; .name == "SHA256SUMS.txt" and .id == 953313553 and .digest == "sha256:589a8fe6e466b668fb69c363a70b0679797aa7a41a0582be2c240e6888681ea2")' original.json >/dev/null
+          gh release download "$tag" -p "$win" -p SHA256SUMS.txt
+          cmp SHA256SUMS.txt <(echo "$exe_hash  $win")
+          sha256sum -c SHA256SUMS.txt
+          sha256sum "$win" "$mac" > SHA256SUMS.txt
+          {
+            echo "**[下载 macOS 版（ZIP）](https://github.com/$GH_REPO/releases/download/$tag/$mac)** · 支持 macOS 12 及以上、Apple 芯片和 Intel。解压后将 NaiWaPointer.app 拖入「应用程序」，双击打开。"
+            echo
+            echo 'Mac 版采用临时签名，未经 Apple 公证。若系统提示无法验证开发者，请先核对来源和 SHA-256 校验值，参阅 [Apple 官方说明](https://support.apple.com/zh-cn/102445)。'
+          } > mac-note
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          original = json.loads(Path('original.json').read_text())['body']
+          anchor = 'Windows 程序未签名，系统可能提示未知发布者。'
+          assert original.count(anchor) == 1
+          Path('notes').write_text(original.replace(anchor, anchor+'\n\n'+Path('mac-note').read_text().strip()))
+          PY
+          gh release upload "$tag" "$mac"
+          [[ $(gh api "$api" --jq '.assets[] | select(.name=="NaiWaPointer-macOS-universal.zip") | .digest') == "sha256:$DIGEST" ]]
+          gh release upload "$tag" SHA256SUMS.txt --clobber
+          [[ $(gh api "$api" --jq '.assets[] | select(.name=="SHA256SUMS.txt") | .digest') == "sha256:$(sha256sum SHA256SUMS.txt | cut -d' ' -f1)" ]]
+          [[ $(gh api "$api" --jq .body) == "$(jq -r .body original.json)" ]]
+          gh release edit "$tag" --notes-file notes
+          mkdir verify
+          gh release download "$tag" -p "$mac" -D verify
+          sha256sum -c SHA256SUMS.txt
+          cmp "$mac" "verify/$mac"
+  retry:
+    needs: macos
+    if: ${{ always() && !cancelled() && (needs.macos.result == 'cancelled' || needs.macos.result == 'failure') && inputs.attempt < 4 }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    timeout-minutes: 5
+    steps:
+      - name: Retry only when GitHub did not assign a Mac
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ATTEMPT: ${{ inputs.attempt }}
+        run: |
+          set -euo pipefail
+          [[ "$ATTEMPT" =~ ^[1-3]$ ]]
+          [[ "$GITHUB_REF" == refs/heads/build/v4.1.0-macos ]]
+          [[ $(gh api "repos/$GH_REPO/git/ref/heads/build/v4.1.0-macos" --jq .object.sha) == "$GITHUB_SHA" ]]
+          gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/jobs" > jobs.json
+          if ! jq -e 'any(.jobs[]; .name == "macos" and .conclusion == "cancelled" and (.runner_id // 0) == 0 and (.steps | length) == 0)' jobs.json >/dev/null; then
+            echo 'Build ran. No retry.'
+            exit 0
+          fi
+          gh api "repos/$GH_REPO/releases/499774733" > release.json
+          if jq -e 'any(.assets[]; .name == "NaiWaPointer-macOS-universal.zip")' release.json >/dev/null; then
+            echo 'Mac app already published.'
+            exit 0
+          fi
+          labels=(macos-26 macos-15-intel macos-15 macos-26-intel)
+          gh api --method POST "repos/$GH_REPO/actions/workflows/desktop.yml/dispatches" \
+            -f ref="$GITHUB_REF_NAME" -f "inputs[runner]=${labels[$ATTEMPT]}" -F "inputs[attempt]=$((ATTEMPT+1))"
