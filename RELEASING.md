@@ -7,18 +7,21 @@
 | 触发方式 | 成功后的结果 |
 | --- | --- |
 | 提交 Pull Request 或推送到 `main` | 构建两端并运行测试，在该次运行的 **Artifacts** 中提供 `windows` 和 `macos` |
-| **Actions → Desktop → Run workflow**，保持发布选项未勾选 | 按所选分支的代码构建和测试 |
-| **Run workflow** 选择 `main`，勾选发布选项 | 用本次提交的应用版本创建正式 Release，缺少标签时自动创建 |
+| **Actions → Desktop → Run workflow**，保持发布选项未勾选 | 按所选分支的代码构建和测试，可勾选「仅构建 Windows」 |
+| **Run workflow** 选择 `main`，只勾选发布选项 | 构建两端并创建正式 Release，缺少标签时自动创建 |
+| **Run workflow** 选择 `main`，同时勾选发布和「仅构建 Windows」 | 跳过 macOS 任务，创建只含 Windows EXE 和校验文件的正式 Release |
 | 推送与应用版本相同的 `vX.Y.Z` 标签 | 为标签对应的提交创建正式 Release |
 | 将仓库变量 `PUBLISH_PREVIEWS` 设为 `true` 后推送到 `main` | 额外发布 `vX.Y.Z-preview.运行编号` 预发布版，保留现有 Latest |
 
-自动预发布默认关闭。只有发布任务需要写权限。两端测试、打包和已启用的签名步骤都通过后，工作流才会使用同一次运行的产物创建 Release。每个版本包含 `NaiWaPointer-Windows.exe`、`NaiWaPointer-macOS-universal.zip` 和 `SHA256SUMS.txt`。用户在 Release 的 **Assets** 区下载即可，无需取源码或打开 Actions。
+自动预发布默认关闭。只有发布任务需要写权限。所选平台的测试、打包和已启用的签名步骤都通过后，工作流才会使用同一次运行的产物创建 Release。每个版本包含 `NaiWaPointer-Windows.exe` 和 `SHA256SUMS.txt`，双平台版本还包含 `NaiWaPointer-macOS-universal.zip`。用户在 Release 的 **Assets** 区下载即可，无需取源码或打开 Actions。
+
+当 macOS 运行器长时间排队时，可手动选择仅发布 Windows。此选项仍会校验两端版本和共享图集，并使用同一个正式版本号。工作流不会自动为已发布的版本补传 macOS 附件。
 
 ## 发布一个正式版本
 
 1. 确认[代码、角色形象、图集和录音](NOTICE.md)的授权覆盖本次分发。源码包、两端客户端和预发布版均含 4 秒原版笑声。工作流使用仓库内的 [shared/audio](shared/audio)，校验录音并随包提供上游许可和署名。
 2. 更新 [Info.plist](platforms/macos/Info.plist) 的 `CFBundleShortVersionString`，递增 `CFBundleVersion`。将 [Program.cs](platforms/windows/src/Program.cs) 中两个程序集版本和 [app.manifest](platforms/windows/src/app.manifest) 中的版本同步为 `X.Y.Z.0`。
-3. 在仓库根目录运行 `python .github/scripts/prepare.py` 检查版本。合并到 `main` 后等待两端构建通过。首次启用工作流时可先手动构建并在对应系统上验证两个下载件。
+3. 在仓库根目录运行 `python .github/scripts/prepare.py` 检查版本。合并到 `main` 后等待所选平台构建通过。首次启用工作流时可先手动构建并在对应系统上验证下载件。
 4. 使用上表的手动发布，或从目标提交推送标签。以应用版本 `4.1.0` 为例，标签命令如下。
 
 ```bash

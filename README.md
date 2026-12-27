@@ -34,7 +34,7 @@
 - **[Windows 10 / 11](platforms/windows/README.md)**（.NET Framework 4.8）<br>
   [下载 NaiWaPointer-Windows.exe](https://github.com/vvayvvay/NaiWaPointer/releases/latest/download/NaiWaPointer-Windows.exe)，双击运行，无需安装。首次启动会自动打开控制面板。
 - **[macOS 12 及以上](platforms/macos/README.md)**（Apple 芯片或 Intel）<br>
-  [下载 NaiWaPointer-macOS-universal.zip](https://github.com/vvayvvay/NaiWaPointer/releases/latest/download/NaiWaPointer-macOS-universal.zip)，解压后将 `NaiWaPointer.app` 拖进「应用程序」并双击打开。
+  在 [Releases](https://github.com/vvayvvay/NaiWaPointer/releases) 中找到 `NaiWaPointer-macOS-universal.zip`，解压后将 `NaiWaPointer.app` 拖进「应用程序」并双击打开。若暂无 macOS 版，可[从源码构建](#从源码构建)。
 
 若系统拦截启动，请先确认下载来源，查看 [Releases](https://github.com/vvayvvay/NaiWaPointer/releases) 中的签名和公证状态，并用同版本的 `SHA256SUMS.txt` [核对文件](RELEASING.md#核对下载)。
 
