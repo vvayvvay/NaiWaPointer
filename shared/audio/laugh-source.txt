@@ -1,0 +1,12 @@
+奶蛙跟班 · 原版捧腹笑（4 秒节选）
+
+来源项目为 yugh6（握石竹）制作的「奶蛙桌宠」
+https://github.com/yugh6/Naiwa
+原文件为提交 72c763fe1349fb08a06f976e1709f4f5f80e09c7 中的「原版笑声.wav」。
+上游项目采用 PolyForm Noncommercial License 1.0.0
+https://polyformproject.org/licenses/noncommercial/1.0.0
+
+分享时请保留作者和项目地址。用于短视频公开发布前请联系上游作者取得许可。
+https://github.com/yugh6/Naiwa#版权与转载声明
+
+上游说明笑声取自原视频。录音本身的使用和分发权利需另行确认。

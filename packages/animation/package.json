@@ -1,0 +1,16 @@
+{
+  "name": "naiwapointer-model",
+  "version": "4.1.0",
+  "private": true,
+  "description": "NaiWaPointer 3D model, action library and NAI2 atlas builder",
+  "scripts": {
+    "test": "node --check model.mjs && node --check bake.cjs && node --check preview.cjs && node --test atlas.test.cjs",
+    "sample": "node bake.cjs --sample",
+    "bake": "node bake.cjs",
+    "preview": "node preview.cjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.56.1",
+    "three": "^0.180.0"
+  }
+}
