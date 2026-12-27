@@ -33,6 +33,11 @@ git push origin v4.1.0
 
 ## 可选的发行签名
 
+发行证书用来证明发布者身份，配套的私钥用来给程序签名。GitHub Actions 可以在云端编译、测试并调用签名工具。首次申请证书时，发布者需要自行完成身份验证。不要把私钥、证书包或密码发到聊天、提交记录或公开的 Actions 日志中。
+
+- **macOS**　加入 [Apple Developer Program](https://developer.apple.com/cn/programs/enroll/)，申请 [Developer ID 应用程序证书](https://developer.apple.com/cn/help/account/certificates/create-developer-id-certificates/)。本项目分发的是压缩包内的 `.app`，请选择应用程序证书。将证书与对应的私钥导出为加密的 `.p12`，为公证创建 [Apple 账户的 App 专用密码](https://support.apple.com/zh-cn/102654)。
+- **Windows**　按[微软的代码签名选项](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options)选择支持所在地区和身份类型的证书颁发机构或云签名服务。下表的 Windows 脚本适用于允许导出私钥的 PFX。若服务使用云端密钥或硬件令牌，需接入服务商的签名工具，不能直接填入 PFX 配置。即使发布者身份已验证，新文件仍可能触发 [SmartScreen 信誉提示](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)。
+
 首次配置前，限制 `main` 和 `v*` 的写入权限。使用 **Settings → Secrets and variables → Actions**。开关放在 **Variables**，证书、密码与账号放在 **Secrets**。只在准备发布的构建中读取签名凭据。开启签名后若缺少凭据或签名验证失败，发布会停止。
 
 | 仓库变量 | 需要的仓库密钥 | 工作流执行的操作 |

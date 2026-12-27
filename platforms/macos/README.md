@@ -1,6 +1,12 @@
 # 奶蛙跟班 · macOS
 
-奶蛙跟班运行在 macOS 12 及以上系统的菜单栏中。下载 `NaiWaPointer-macOS-universal.zip` 后解压，把 `NaiWaPointer.app` 拖进「应用程序」再双击。Apple 芯片和 Intel Mac 使用同一份压缩包。若系统拦截启动，请先核实发布者、下载文件的校验值和该版本的签名状态。
+奶蛙跟班运行在 macOS 12 及以上系统的菜单栏中。Apple 芯片和 Intel Mac 使用同一份压缩包。
+
+1. 打开 [Releases](https://github.com/vvayvvay/NaiWaPointer/releases)，选择提供 `NaiWaPointer-macOS-universal.zip` 的版本。若还没有 Mac 附件，可按下文在本机编译。
+2. 下载 ZIP 和同版本的 `SHA256SUMS.txt`。在下载目录打开终端，运行 `shasum -a 256 NaiWaPointer-macOS-universal.zip`，对照校验文件中 ZIP 对应的那一行。若不同，请勿运行。
+3. 解压 ZIP，把 `NaiWaPointer.app` 拖进「应用程序」再双击。奶蛙图标会出现在屏幕顶部菜单栏。
+
+校验值只能用来核对文件内容。临时签名无法证明开发者身份，未经 Apple 公证的应用可能被系统拦截。请先核实发布来源和该版本的签名状态，参阅 [Apple 关于安全打开 App 的说明](https://support.apple.com/zh-cn/102445)。
 
 ## 本机构建
 
