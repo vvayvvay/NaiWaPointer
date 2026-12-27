@@ -120,10 +120,11 @@ jobs:
           cmp "$mac" "verify/$mac"
   retry:
     needs: macos
-    if: ${{ always() && !cancelled() && (needs.macos.result == 'cancelled' || needs.macos.result == 'failure') && inputs.attempt < 4 }}
+    if: ${{ always() && inputs.attempt < 4 }}
     runs-on: ubuntu-latest
     permissions:
       actions: write
+      checks: read
       contents: read
     timeout-minutes: 5
     steps:
@@ -140,6 +141,12 @@ jobs:
           gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/jobs" > jobs.json
           if ! jq -e 'any(.jobs[]; .name == "macos" and .conclusion == "cancelled" and (.runner_id // 0) == 0 and (.steps | length) == 0)' jobs.json >/dev/null; then
             echo 'Build ran. No retry.'
+            exit 0
+          fi
+          check=$(jq -r '.jobs[] | select(.name=="macos") | .id' jobs.json)
+          gh api "repos/$GH_REPO/check-runs/$check/annotations" > annotations.json
+          if ! jq -e 'any(.[]; .message | contains("job was not acquired by Runner"))' annotations.json >/dev/null; then
+            echo 'No provisioning failure reported. No retry.'
             exit 0
           fi
           gh api "repos/$GH_REPO/releases/499774733" > release.json
