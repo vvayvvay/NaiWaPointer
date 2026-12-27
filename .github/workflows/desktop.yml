@@ -80,7 +80,8 @@ jobs:
 
   macos:
     needs: prepare
-    runs-on: macos-latest
+    # Avoid the macOS ARM64 queue while capacity is limited. The build targets both architectures.
+    runs-on: macos-15-intel
     timeout-minutes: 45
     outputs:
       notarized: ${{ steps.sign.outcome }}
@@ -161,10 +162,11 @@ jobs:
             options+=(--target "$GITHUB_SHA")
           fi
 
+          download="$GITHUB_SERVER_URL/$GH_REPO/releases/download/$tag"
           {
-            echo "Windows 10/11 下载 $win，双击启动。"
+            echo "**[下载 Windows 版（EXE）]($download/$win)** · 适用于 Windows 10/11，下载后双击运行，无需安装。"
             echo
-            echo "macOS 12 及以上下载 $mac，解压后将 NaiWaPointer.app 拖入「应用程序」。支持 Apple 芯片和 Intel。"
+            echo "**[下载 macOS 版（ZIP）]($download/$mac)** · 适用于 macOS 12 及以上，支持 Apple 芯片和 Intel。解压后将 NaiWaPointer.app 拖入「应用程序」。"
             echo
             if [[ "$WINDOWS_SIGNED" == success ]]; then
               echo 'Windows 已通过 Authenticode 签名验证。'
@@ -179,7 +181,7 @@ jobs:
             echo
             echo '内置 4 秒原版笑声，取自 yugh6（握石竹）的[奶蛙桌宠](https://github.com/yugh6/Naiwa)。待机和滚轮笑声默认开启，可在 Windows 控制面板或 macOS 菜单栏分别关闭。'
             echo
-            echo "请用 SHA256SUMS.txt 核对下载文件。"
+            echo "请用 [SHA256SUMS.txt]($download/SHA256SUMS.txt) 核对下载文件。"
             echo
             echo "源码提交 [$GITHUB_SHA]($GITHUB_SERVER_URL/$GH_REPO/commit/$GITHUB_SHA) · [非商业许可及适用范围]($GITHUB_SERVER_URL/$GH_REPO/blob/$GITHUB_SHA/NOTICE.md)"
           } > notes.md

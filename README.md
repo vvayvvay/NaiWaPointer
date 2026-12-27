@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="#下载与启动"><strong>下载</strong></a> ·
+  <a href="https://github.com/vvayvvay/NaiWaPointer/releases/latest/download/NaiWaPointer-Windows.exe"><strong>下载 Windows 版（免安装）</strong></a> ·
+  <a href="#下载与启动">下载与启动</a> ·
   <a href="#常用操作">使用</a> ·
   <a href="#从源码构建">构建</a> ·
   <a href="#参与贡献">贡献</a> ·
@@ -30,14 +31,12 @@
 
 ## 下载与启动
 
-打开本仓库的 **Releases**，在对应版本的 **Assets** 中下载客户端。若暂无发布版，可[从源码构建](#从源码构建)。
-
 - **[Windows 10 / 11](platforms/windows/README.md)**（.NET Framework 4.8）<br>
-  双击 `NaiWaPointer-Windows.exe`，首次启动会自动打开控制面板。
+  [下载 NaiWaPointer-Windows.exe](https://github.com/vvayvvay/NaiWaPointer/releases/latest/download/NaiWaPointer-Windows.exe)，双击运行，无需安装。首次启动会自动打开控制面板。
 - **[macOS 12 及以上](platforms/macos/README.md)**（Apple 芯片或 Intel）<br>
-  解压 `NaiWaPointer-macOS-universal.zip`，将 `NaiWaPointer.app` 拖进「应用程序」后双击打开。
+  [下载 NaiWaPointer-macOS-universal.zip](https://github.com/vvayvvay/NaiWaPointer/releases/latest/download/NaiWaPointer-macOS-universal.zip)，解压后将 `NaiWaPointer.app` 拖进「应用程序」并双击打开。
 
-若系统拦截启动，请先确认下载来源，查看发布说明中的签名和公证状态，并用同版本的 `SHA256SUMS.txt` [核对文件](RELEASING.md#核对下载)。
+若系统拦截启动，请先确认下载来源，查看 [Releases](https://github.com/vvayvvay/NaiWaPointer/releases) 中的签名和公证状态，并用同版本的 `SHA256SUMS.txt` [核对文件](RELEASING.md#核对下载)。
 
 ## 常用操作
 
